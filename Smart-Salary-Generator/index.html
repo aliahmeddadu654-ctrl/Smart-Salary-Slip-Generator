@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Salary — Sign in</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="brand-mark">Smart<span>Salary</span></div>
+    <blockquote>“Every payslip is a small promise kept, on time, every month.”</blockquote>
+    <div class="foot">Payroll made simple — for admins and employees alike.</div>
+  </div>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1 style="margin-bottom:4px;">Welcome back</h1>
+      <p class="muted" style="margin-top:0; margin-bottom:22px;">Sign in to continue to your dashboard.</p>
+
+      <div class="role-toggle">
+        <button type="button" id="tabAdmin" class="active">Admin</button>
+        <button type="button" id="tabEmployee">Employee</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <!-- Admin login -->
+      <form id="adminForm">
+        <div class="field">
+          <label for="aUser">Username</label>
+          <input type="text" id="aUser" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="aPass">Password</label>
+          <input type="password" id="aPass" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-copper btn-block">Sign in as Admin</button>
+      </form>
+
+      <!-- Employee login -->
+      <form id="employeeForm" style="display:none;">
+        <div class="field">
+          <label for="eId">Employee ID</label>
+          <input type="text" id="eId" placeholder="e.g. EMP001" required>
+        </div>
+        <div class="field">
+          <label for="ePass">Password</label>
+          <input type="password" id="ePass" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-copper btn-block">Sign in as Employee</button>
+      </form>
+
+      <div class="demo-note">
+        Demo access — Admin: <code>admin / admin123</code><br>
+        Employee: <code>EMP001 / employee123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script>
+  const tabAdmin = document.getElementById('tabAdmin');
+  const tabEmployee = document.getElementById('tabEmployee');
+  const adminForm = document.getElementById('adminForm');
+  const employeeForm = document.getElementById('employeeForm');
+  const errBox = document.getElementById('authError');
+
+  function showError(msg){
+    errBox.textContent = msg;
+    errBox.classList.add('show');
+  }
+  function clearError(){ errBox.classList.remove('show'); }
+
+  tabAdmin.addEventListener('click', () => {
+    tabAdmin.classList.add('active'); tabEmployee.classList.remove('active');
+    adminForm.style.display = 'block'; employeeForm.style.display = 'none';
+    clearError();
+  });
+  tabEmployee.addEventListener('click', () => {
+    tabEmployee.classList.add('active'); tabAdmin.classList.remove('active');
+    employeeForm.style.display = 'block'; adminForm.style.display = 'none';
+    clearError();
+  });
+
+  adminForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearError();
+    const user = document.getElementById('aUser').value.trim();
+    const pass = document.getElementById('aPass').value;
+    const admin = Store.getAdmin();
+    if(user === admin.username && pass === admin.password){
+      Store.setSession({ role: 'admin', name: admin.name || 'Admin' });
+      window.location.href = 'admin.html';
+    }else{
+      showError('Incorrect username or password.');
+    }
+  });
+
+  employeeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearError();
+    const id = document.getElementById('eId').value.trim().toUpperCase();
+    const pass = document.getElementById('ePass').value;
+    const emp = Store.getEmployee(id);
+    if(!emp){
+      showError('No employee found with that ID.');
+      return;
+    }
+    if(emp.active === false){
+      showError('This account has been deactivated. Contact your admin.');
+      return;
+    }
+    if(emp.password !== pass){
+      showError('Incorrect password.');
+      return;
+    }
+    Store.setSession({ role: 'employee', empId: emp.id, name: emp.name });
+    window.location.href = 'employee.html';
+  });
+
+  // If already logged in, skip straight to the right dashboard
+  (function(){
+    const sess = Store.getSession();
+    if(sess && sess.role === 'admin') window.location.href = 'admin.html';
+    if(sess && sess.role === 'employee') window.location.href = 'employee.html';
+  })();
+</script>
+</body>
+</html>

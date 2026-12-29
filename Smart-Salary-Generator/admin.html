@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Salary — Admin</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="shell" id="shell">
+  <aside class="sidebar">
+    <div class="brand-mark">Smart<span>Salary</span></div>
+    <div class="side-role">Admin console</div>
+    <nav class="side-nav" id="sideNav">
+      <button data-section="dashboard" class="active"><span class="ico">◧</span> Dashboard</button>
+      <button data-section="employees"><span class="ico">☰</span> Employees</button>
+      <button data-section="generate"><span class="ico">＋</span> Generate Salary</button>
+      <button data-section="history"><span class="ico">▤</span> Salary History</button>
+      <button data-section="settings"><span class="ico">⚙</span> Settings</button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user" id="sideUser">Admin<small>Signed in</small></div>
+      <button class="btn btn-outline btn-block btn-sm" id="logoutBtn" style="border-color:rgba(242,242,237,.3); color:#fff;">Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Menu</button>
+      <div>
+        <div class="eyebrow" id="pageEyebrow">Overview</div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div></div>
+    </div>
+
+    <!-- ===== Dashboard ===== -->
+    <section id="sec-dashboard" class="section">
+      <div class="stat-row">
+        <div class="stat"><div class="label">Active Employees</div><div class="value" id="statEmployees">0</div></div>
+        <div class="stat"><div class="label">Slips This Month</div><div class="value" id="statSlipsMonth">0</div></div>
+        <div class="stat"><div class="label">Payroll This Month</div><div class="value" id="statPayrollMonth">₹0</div></div>
+        <div class="stat"><div class="label">Total Slips Issued</div><div class="value" id="statSlipsTotal">0</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Recently Generated Slips</h3>
+          <button class="btn btn-outline btn-sm" data-goto="history">View all</button>
+        </div>
+        <div class="panel-body pad0">
+          <table>
+            <thead><tr><th>Employee</th><th>Period</th><th class="num">Net Pay</th><th>Generated On</th><th></th></tr></thead>
+            <tbody id="recentSlipsBody"></tbody>
+          </table>
+          <div class="empty-state" id="recentEmpty" style="display:none;">
+            <div class="glyph">▤</div>No salary slips generated yet.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Employees ===== -->
+    <section id="sec-employees" class="section" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="search-bar">
+            <input type="text" id="empSearch" placeholder="Search by name or ID…">
+          </div>
+          <button class="btn btn-copper" id="addEmployeeBtn">＋ Add Employee</button>
+        </div>
+        <div class="panel-body pad0">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Department</th><th class="num">Basic (₹)</th><th>Status</th><th></th></tr></thead>
+            <tbody id="employeesBody"></tbody>
+          </table>
+          <div class="empty-state" id="employeesEmpty" style="display:none;">
+            <div class="glyph">☰</div>No employees yet. Add your first employee to get started.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Generate Salary ===== -->
+    <section id="sec-generate" class="section" style="display:none;">
+      <div class="helper-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Salary Details</h3></div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="genEmployee">Employee</label>
+              <select id="genEmployee"></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="genMonth">Month</label>
+                <select id="genMonth"></select>
+              </div>
+              <div class="field">
+                <label for="genYear">Year</label>
+                <input type="number" id="genYear" min="2000" max="2100">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="genBonus">Bonus / Incentive (₹)</label>
+                <input type="number" id="genBonus" value="0" min="0">
+              </div>
+              <div class="field">
+                <label for="genOtherDeduction">Other Deductions (₹)</label>
+                <input type="number" id="genOtherDeduction" value="0" min="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="genPTax">Professional Tax (₹)</label>
+              <input type="number" id="genPTax" min="0">
+            </div>
+            <button class="btn btn-copper btn-block" id="calcBtn">Calculate Salary</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Preview</h3></div>
+          <div class="panel-body" id="genPreviewWrap">
+            <div class="empty-state"><div class="glyph">▤</div>Select an employee and calculate to preview the payslip.</div>
+          </div>
+          <div class="modal-foot" id="genActions" style="display:none;">
+            <button class="btn btn-outline" id="genDownloadBtn">Download PDF</button>
+            <button class="btn btn-copper" id="genSaveBtn">Save &amp; Issue Slip</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== History ===== -->
+    <section id="sec-history" class="section" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="search-bar">
+            <select id="histEmployee"><option value="">All employees</option></select>
+            <select id="histMonth"><option value="">All months</option></select>
+          </div>
+        </div>
+        <div class="panel-body pad0">
+          <table>
+            <thead><tr><th>Slip ID</th><th>Employee</th><th>Period</th><th class="num">Net Pay</th><th>Generated On</th><th></th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="empty-state" id="historyEmpty" style="display:none;">
+            <div class="glyph">▤</div>No matching salary slips.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Settings ===== -->
+    <section id="sec-settings" class="section" style="display:none;">
+      <div class="helper-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Company Details</h3></div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="setCompanyName">Company name</label>
+              <input type="text" id="setCompanyName">
+            </div>
+            <div class="field">
+              <label for="setCompanyTagline">Tagline (shown on payslip)</label>
+              <input type="text" id="setCompanyTagline">
+            </div>
+            <div class="field">
+              <label for="setPTax">Default Professional Tax (₹)</label>
+              <input type="number" id="setPTax" min="0">
+            </div>
+            <button class="btn btn-copper" id="saveSettingsBtn">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Change Admin Password</h3></div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="setOldPass">Current password</label>
+              <input type="password" id="setOldPass">
+            </div>
+            <div class="field">
+              <label for="setNewPass">New password</label>
+              <input type="password" id="setNewPass">
+            </div>
+            <button class="btn btn-outline" id="changePassBtn">Update Password</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Employee add/edit modal -->
+<div class="overlay" id="empOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="empModalTitle">Add Employee</h3>
+      <button class="close-x" data-close-emp>×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="empEditingId">
+      <div class="field-row">
+        <div class="field"><label for="fName">Full Name</label><input type="text" id="fName" required></div>
+        <div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="fDesignation">Designation</label><input type="text" id="fDesignation"></div>
+        <div class="field"><label for="fDepartment">Department</label><input type="text" id="fDepartment"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="fJoinDate">Date of Joining</label><input type="date" id="fJoinDate"></div>
+        <div class="field"><label for="fPassword">Portal Password</label><input type="text" id="fPassword" placeholder="For employee login"></div>
+      </div>
+      <div class="field-row3">
+        <div class="field"><label for="fBasic">Basic Salary (₹)</label><input type="number" id="fBasic" min="0" required></div>
+        <div class="field"><label for="fHra">HRA (%)</label><input type="number" id="fHra" min="0" value="40"></div>
+        <div class="field"><label for="fDa">DA (%)</label><input type="number" id="fDa" min="0" value="10"></div>
+      </div>
+      <div class="field-row3">
+        <div class="field"><label for="fOtherAllowance">Other Allowance (₹)</label><input type="number" id="fOtherAllowance" min="0" value="0"></div>
+        <div class="field"><label for="fPf">PF (%)</label><input type="number" id="fPf" min="0" value="12"></div>
+        <div class="field"><label for="fActive">Status</label>
+          <select id="fActive"><option value="true">Active</option><option value="false">Inactive</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="fBank">Bank Name</label><input type="text" id="fBank"></div>
+        <div class="field"><label for="fAccountNo">Account No.</label><input type="text" id="fAccountNo"></div>
+      </div>
+      <div class="field"><label for="fPan">PAN Number</label><input type="text" id="fPan"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-emp>Cancel</button>
+      <button class="btn btn-copper" id="saveEmployeeBtn">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Slip view modal -->
+<div class="overlay" id="slipOverlay">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-head">
+      <h3>Salary Slip</h3>
+      <button class="close-x" data-close-slip>×</button>
+    </div>
+    <div class="modal-body" id="slipModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-slip>Close</button>
+      <button class="btn btn-copper" id="slipModalDownload">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/store.js"></script>
+<script src="js/payslip.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
